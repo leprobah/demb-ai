@@ -15,11 +15,11 @@ header{padding:18px;text-align:center}
 .msg{max-width:85%;padding:12px 14px;border-radius:16px;margin:10px 0;line-height:1.5}
 .bot{background:#1a2242}
 .user{background:#7c5cff;margin-left:auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
-.chip{background:#1a2242;border:1px solid #7c5cff;color:white;padding:8px 14px;border-radius:20px;white-space:nowrap}
-form{display:flex;gap:8px;padding:14px}
-input{flex:1;padding:14px;border-radius:24px;border:none;font-size:16px}
-button{background:#7c5cff;color:white;border:none;padding:0 20px;border-radius:24px;font-size:16px}
+.msg img{max-width:100%;border-radius:12px;margin:4px 0}
+form{display:flex;gap:8px;padding:14px;align-items:center}
+input[type=text]{flex:1;padding:14px;border-radius:24px;border:none;font-size:16px;min-width:0}
+.btn{background:#1a2242;color:white;border:1px solid #7c5cff;width:48px;height:48px;border-radius:50%;font-size:20px;flex-shrink:0}
+.send{background:#7c5cff;color:white;border:none;padding:0 18px;height:48px;border-radius:24px;font-size:16px}
 </style>
 </head>
 <body>
@@ -28,22 +28,20 @@ button{background:#7c5cff;color:white;border:none;padding:0 20px;border-radius:2
 <div class="slogan">Ton IA pour les cours, du primaire à l'université</div>
 </header>
 <div id="chat">
-<div class="msg bot">Salut, je suis DemB AI. Pose-moi une question de cours, un devoir, un exercice de maths, dans n'importe quelle matière.</div>
-</div>
-<div class="chips">
-<button class="chip" onclick="ask('Aide-moi en maths')">📐 Maths</button>
-<button class="chip" onclick="ask('Aide-moi en français')">📚 Français</button>
-<button class="chip" onclick="ask('Aide-moi en médecine')">🩺 Médecine</button>
-<button class="chip" onclick="ask('Aide-moi en géographie')">🌍 Géographie</button>
+<div class="msg bot">Salut, je suis DemB AI. Pose-moi une question de cours dans n'importe quelle matière, envoie-moi les photos d'un exercice 📷 ou parle-moi avec le micro 🎤</div>
 </div>
 <form onsubmit="send(event)">
-<input id="text" placeholder="Écris ta question..." autocomplete="off">
-<button>Envoyer</button>
+<button type="button" class="btn" onclick="document.getElementById('photo').click()">📷</button>
+<input type="file" id="photo" accept="image/*" multiple hidden onchange="sendPhotos(event)">
+<button type="button" class="btn" onclick="voice()">🎤</button>
+<input type="text" id="text" placeholder="Écris ta question..." autocomplete="off">
+<button class="send">Envoyer</button>
 </form>
 <script>
-function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;document.getElementById('chat').appendChild(d);d.scrollIntoView()}
-function ask(t){document.getElementById('text').value=t}
+function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;document.getElementById('chat').appendChild(d);d.scrollIntoView()}
 function send(e){e.preventDefault();let i=document.getElementById('text');if(!i.value.trim())return;add(i.value,'user');let q=i.value;i.value='';setTimeout(()=>add('Je suis en train de naître, mon cerveau arrive bientôt. Ta question était : '+q,'bot'),600)}
+function sendPhotos(e){let files=e.target.files;if(!files.length)return;let total=files.length;for(let f of files){let r=new FileReader();r.onload=function(){add('<img src="'+r.result+'">','user')};r.readAsDataURL(f)}setTimeout(()=>add('J\'ai bien reçu tes '+total+' image(s) 📷 Mon cerveau arrive bientôt pour les lire et résoudre les exercices.','bot'),800);e.target.value=''}
+function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Le micro ne marche pas sur ce navigateur, essaie avec Chrome.','bot');return}let rec=new R();rec.lang='fr-FR';add('🎤 Je t\'écoute, parle...','bot');rec.onresult=function(e){document.getElementById('text').value=e.results[0][0].transcript};rec.start()}
 </script>
 </body>
 </html>
