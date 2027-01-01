@@ -12,7 +12,7 @@ header{padding:18px;text-align:center}
 .logo span{color:#7c5cff}
 .slogan{color:#b8c0d8;margin-top:6px}
 #chat{flex:1;padding:16px;overflow-y:auto}
-.msg{max-width:85%;padding:12px 14px;border-radius:16px;margin:10px 0;line-height:1.5}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;margin:10px 0;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
 .bot{background:#1a2242}
 .user{background:#7c5cff;margin-left:auto}
 .msg img{max-width:100%;border-radius:12px;margin:4px 0}
@@ -38,9 +38,48 @@ input[type=text]{flex:1;padding:14px;border-radius:24px;border:none;font-size:16
 <button class="send">Envoyer</button>
 </form>
 <script>
-function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;document.getElementById('chat').appendChild(d);d.scrollIntoView()}
-function send(e){e.preventDefault();let i=document.getElementById('text');if(!i.value.trim())return;add(i.value,'user');let q=i.value;i.value='';setTimeout(()=>add('Je suis en train de naître, mon cerveau arrive bientôt. Ta question était : '+q,'bot'),600)}
-function sendPhotos(e){let files=e.target.files;if(!files.length)return;let total=files.length;for(let f of files){let r=new FileReader();r.onload=function(){add('<img src="'+r.result+'">','user')};r.readAsDataURL(f)}setTimeout(()=>add('J\'ai bien reçu tes '+total+' image(s) 📷 Mon cerveau arrive bientôt pour les lire et résoudre les exercices.','bot'),800);e.target.value=''}
+let CLE = localStorage.getItem("demb_cle") || "";
+if(!CLE){
+  CLE = prompt("Colle ici ta clé DemB AI (une seule fois, elle reste dans ton téléphone) :") || "";
+  if(CLE) localStorage.setItem("demb_cle", CLE.trim());
+}
+let historique = [];
+function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;document.getElementById('chat').appendChild(d);d.scrollIntoView();return d}
+async function demander(parts){
+  if(!CLE){add("⚠️ Il manque la clé. Ferme la page et rouvre-la pour la coller.","bot");return}
+  let attente = add("⏳ Je réfléchis...","bot");
+  historique.push({role:"user",parts:parts});
+  try{
+    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":CLE},
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:"Tu es DemB AI, un professeur bienveillant pour les élèves et étudiants, du primaire à l'université, en Guinée et en Afrique francophone. Réponds en français simple et clair. Explique étape par étape, ne donne pas seulement la réponse finale pour les exercices. Adapte ton niveau à la question."}]},
+        contents:historique
+      })
+    });
+    let data = await r.json();
+    if(!r.ok){throw new Error(data.error ? data.error.message : "Erreur "+r.status)}
+    let reponse = data.candidates[0].content.parts.map(p=>p.text||"").join("");
+    historique.push({role:"model",parts:[{text:reponse}]});
+    attente.textContent = reponse;
+  }catch(e){
+    attente.textContent = "⚠️ Je n'ai pas pu répondre. Vérifie ta connexion et ta clé. Détail : " + e.message;
+    historique.pop();
+  }
+  attente.scrollIntoView();
+}
+function send(e){e.preventDefault();let i=document.getElementById('text');if(!i.value.trim())return;let q=i.value;i.value='';add(q.replace(/</g,"&lt;"),'user');demander([{text:q}])}
+async function sendPhotos(e){
+  let files=[...e.target.files];if(!files.length)return;e.target.value='';
+  let parts=[{text:"Voici les photos d'un exercice ou d'un cours. Lis-les bien, puis explique et résous étape par étape en français simple."}];
+  for(let f of files){
+    let base64 = await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)});
+    add('<img src="'+base64+'">','user');
+    parts.push({inline_data:{mime_type:f.type,data:base64.split(',')[1]}});
+  }
+  demander(parts);
+}
 function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Le micro ne marche pas sur ce navigateur, essaie avec Chrome.','bot');return}let rec=new R();rec.lang='fr-FR';add('🎤 Je t\'écoute, parle...','bot');rec.onresult=function(e){document.getElementById('text').value=e.results[0][0].transcript};rec.start()}
 </script>
 </body>
