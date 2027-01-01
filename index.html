@@ -43,8 +43,9 @@ if(!CLE){
   CLE = prompt("Colle ici ta clé DemB AI (une seule fois, elle reste dans ton téléphone) :") || "";
   if(CLE) localStorage.setItem("demb_cle", CLE.trim());
 }
-let historique = [];
+let historique = JSON.parse(localStorage.getItem("demb_histo") || "[]");
 function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;document.getElementById('chat').appendChild(d);d.scrollIntoView();return d}
+historique.forEach(m=>add(m.parts.filter(p=>p.text).map(p=>p.text).join(" ")||"📷 Photo",m.role=="user"?"user":"bot"));
 async function demander(parts){
   if(!CLE){add("⚠️ Il manque la clé. Ferme la page et rouvre-la pour la coller.","bot");return}
   let attente = add("⏳ Je réfléchis...","bot");
@@ -62,7 +63,8 @@ async function demander(parts){
     if(!r.ok){throw new Error(data.error ? data.error.message : "Erreur "+r.status)}
     let reponse = data.candidates[0].content.parts.map(p=>p.text||"").join("");
     historique.push({role:"model",parts:[{text:reponse}]});
-    attente.textContent = reponse;
+    localStorage.setItem("demb_histo",JSON.stringify(historique.map(m=>({role:m.role,parts:m.parts.filter(p=>p.text)}))));
+attente.textContent = reponse;
   }catch(e){
     attente.textContent = "⚠️ Je n'ai pas pu répondre. Vérifie ta connexion et ta clé. Détail : " + e.message;
     historique.pop();
