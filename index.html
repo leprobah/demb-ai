@@ -54,9 +54,10 @@ async function demander(parts){
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":CLE},
       body:JSON.stringify({
-        system_instruction:{parts:[{text:"Tu es DemB AI, un professeur bienveillant pour les élèves et étudiants, du primaire à l'université, en Guinée et en Afrique francophone. Réponds en français simple et clair. Explique étape par étape, ne donne pas seulement la réponse finale pour les exercices. Adapte ton niveau à la question."}]},
-        contents:historique
-      })
+              system_instruction:{parts:[{text:"Tu es DemB AI, un professeur bienveillant pour les élèves et étudiants, du primaire à l'université, en Guinée et en Afrique francophone. Date et heure actuelles chez l'utilisateur : " + new Date().toLocaleString('fr-FR') + ". Pour les actualités et les informations récentes, utilise la recherche Google. Réponds en français simple et clair, sans utiliser les signes **. Explique étape par étape, ne donne pas seulement la réponse finale pour les exercices. Adapte ton niveau à la question."}]},
+        contents:historique,
+        tools:[{google_search:{}}]
+    })  
     });
     let data = await r.json();
     if(!r.ok){throw new Error(data.error ? data.error.message : "Erreur "+r.status)}
