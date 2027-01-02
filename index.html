@@ -39,7 +39,7 @@ input[type=text]{flex:1;padding:14px;border-radius:24px;border:none;font-size:16
 <button class="send">Envoyer</button>
 </form>
 <script>
-let CLE = localStorage.getItem("demb_cle") || "";
+localStorage.setItem("demb_cle","worker");let CLE = localStorage.getItem("demb_cle") || "";
 if(!CLE){
   CLE = prompt("Colle ici ta clé DemB AI (une seule fois, elle reste dans ton téléphone) :") || "";
   if(CLE) localStorage.setItem("demb_cle", CLE.trim());
@@ -52,7 +52,7 @@ async function demander(parts){
   let attente = add("⏳ Je réfléchis...","bot");
   historique.push({role:"user",parts:parts});
   try{
-    let r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+    let r = await fetch("https://demb-ai.leprobah42.workers.dev/__gemini/v1beta/models/gemini-3.5-flash-lite:generateContent",{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":CLE},
       body:JSON.stringify({
