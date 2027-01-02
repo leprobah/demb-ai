@@ -85,6 +85,7 @@ async function sendPhotos(e){
   demander(parts);
 }
 function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Le micro ne marche pas sur ce navigateur, essaie avec Chrome.','bot');return}let rec=new R();rec.lang='fr-FR';add('🎤 Je t\'écoute, parle...','bot');rec.onresult=function(e){document.getElementById('text').value=e.results[0][0].transcript};rec.start()}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
 </body>
 </html>
